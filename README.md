@@ -13,14 +13,22 @@ Hệ thống xử lý video phát hiện làn đường cho xe tự động vớ
 
 ## 🚀 Khởi Động Nhanh
 
-### Windows:
+### Bước 1: Cài đặt thư viện (chỉ lần đầu)
 ```bash
-START_ALL.bat
+install.bat
 ```
 
-Sau đó mở trình duyệt: **http://localhost:8080**
+### Bước 2: Chạy hệ thống
+```bash
+.\start.bat
+```
 
-### Manual:
+Hệ thống sẽ tự động:
+- ✅ Khởi động Backend (port 8000)
+- ✅ Khởi động Frontend (port 8080)
+- ✅ Mở trình duyệt tại http://localhost:8080
+
+### Cách khác (Manual):
 ```bash
 # Terminal 1 - Backend
 python -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload

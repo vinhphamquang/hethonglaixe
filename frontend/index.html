@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Phát Hiện Làn Đường - Lái Xe Tự Động</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            padding: 30px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .header h1 {
+            font-size: 3em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.3em;
+            opacity: 0.95;
+            font-weight: 300;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            font-size: 1.8em;
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .upload-area {
+            border: 3px dashed #2a5298;
+            border-radius: 20px;
+            padding: 60px 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+        }
+
+        .upload-area:hover {
+            background: linear-gradient(135deg, #e3e7ff 0%, #d4d8ff 100%);
+            border-color: #1e3c72;
+            transform: scale(1.02);
+        }
+
+        .upload-area.dragover {
+            background: linear-gradient(135deg, #c7d2fe 0%, #a5b4fc 100%);
+            border-color: #7e22ce;
+            transform: scale(1.05);
+        }
+
+        .upload-icon {
+            font-size: 5em;
+            color: #2a5298;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-area h3 {
+            color: #1e3c72;
+            font-size: 1.4em;
+            margin-bottom: 10px;
+        }
+
+        .upload-area p {
+            color: #6c757d;
+            font-size: 1.1em;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.15em;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin: 10px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2a5298 0%, #7e22ce 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e3c72 0%, #6b21a8 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .progress-container {
+            display: none;
+            margin: 25px 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 35px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2a5298, #7e22ce, #2a5298);
+            background-size: 200% 100%;
+            animation: gradient 2s ease infinite;
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .video-container {
+            display: none;
+            margin-top: 25px;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+        }
+
+        .status {
+            padding: 18px;
+            border-radius: 12px;
+            margin: 18px 0;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .status.info {
+            background: linear-gradient(135deg, #d1ecf1 0%, #bee5eb 100%);
+            color: #0c5460;
+            border-left: 5px solid #17a2b8;
+        }
+
+        .status.success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            color: #155724;
+            border-left: 5px solid #28a745;
+        }
+
+        .status.error {
+            background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+            color: #721c24;
+            border-left: 5px solid #dc3545;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .feature-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .feature-item:hover {
+            border-color: #2a5298;
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(42, 82, 152, 0.2);
+        }
+
+        .feature-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .feature-item strong {
+            display: block;
+            color: #1e3c72;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+
+        .feature-item p {
+            color: #6c757d;
+            font-size: 0.95em;
+            line-height: 1.5;
+        }
+
+        .requirements-box {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe6cc 100%);
+            border: 3px solid #ff9800;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+        }
+
+        .requirements-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .req-item {
+            padding: 15px;
+            background: white;
+            border-radius: 12px;
+            border-left: 5px solid #4caf50;
+            transition: all 0.3s;
+        }
+
+        .req-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .req-item strong {
+            color: #2e7d32;
+            display: block;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+
+        .req-item p {
+            color: #666;
+            margin: 0;
+            font-size: 0.95em;
+        }
+
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .step-item {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            border-left: 5px solid #2a5298;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .step-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(42, 82, 152, 0.2);
+        }
+
+        .step-number {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #2a5298, #7e22ce);
+            color: white;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+        }
+
+        .step-item strong {
+            display: block;
+            color: #1e3c72;
+            margin: 10px 0 5px 0;
+            font-size: 1.05em;
+        }
+
+        .step-item p {
+            color: #6c757d;
+            font-size: 0.9em;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .features, .requirements-grid {
+                grid-template-columns: 1fr;
+            }
+            .steps-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 Hệ Thống Phát Hiện Làn Đường</h1>
+            <p>Xử lý video với công nghệ lái xe tự động tiên tiến</p>
+        </div>
+
+        <!-- Main Grid Layout -->
+        <div class="main-grid">
+            <!-- Left Column: Features & Requirements -->
+            <div>
+                <!-- Features Card -->
+                <div class="card">
+                    <div class="card-title">✨ Tính Năng Hệ Thống</div>
+                    <div class="features">
+                        <div class="feature-item">
+                            <div class="feature-icon">🛣️</div>
+                            <strong>Phát hiện làn đường</strong>
+                            <p>Xác định vị trí vạch kẻ đường chính xác với thuật toán tiên tiến</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">🧭</div>
+                            <strong>Hướng dẫn di chuyển</strong>
+                            <p>Chỉ dẫn rẽ trái/phải/đi thẳng theo thời gian thực</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">⚠️</div>
+                            <strong>Cảnh báo an toàn</strong>
+                            <p>Cảnh báo lệch làn, quá sát biên nguy hiểm</p>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">📊</div>
+                            <strong>Phân tích chi tiết</strong>
+                            <p>Theo dõi trạng thái xe qua từng frame video</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Requirements Card -->
+                <div class="requirements-box">
+                    <div class="card-title" style="color: #e65100;">⚠️ Yêu Cầu Video Đầu Vào</div>
+                    
+                    <div style="background: white; padding: 25px; border-radius: 15px; margin-bottom: 20px;">
+                        <h3 style="color: #ff9800; margin-bottom: 18px; font-size: 1.3em;">✅ Video Phải Đáp Ứng:</h3>
+                        <div class="requirements-grid">
+                            <div class="req-item">
+                                <strong>📹 Format</strong>
+                                <p>MP4, AVI, MOV | HD (720p+) | 30 FPS</p>
+                            </div>
+                            <div class="req-item">
+                                <strong>🎥 Góc Quay</strong>
+                                <p>Camera phía trước xe, góc 0-15°</p>
+                            </div>
+                            <div class="req-item">
+                                <strong>🛣️ Vạch Kẻ</strong>
+                                <p>Phải có vạch kẻ rõ ràng 2 bên</p>
+                            </div>
+                            <div class="req-item">
+                                <strong>☀️ Ánh Sáng</strong>
+                                <p>Ban ngày, đủ sáng, không mưa to</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div style="background: white; padding: 20px; border-radius: 15px;">
+                            <h3 style="color: #4caf50; margin-bottom: 12px; font-size: 1.2em;">🎯 Video Lý Tưởng</h3>
+                            <ul style="color: #666; line-height: 2; margin: 0; padding-left: 20px; font-size: 0.95em;">
+                                <li>✅ Cao tốc/quốc lộ có vạch kẻ</li>
+                                <li>✅ Ban ngày, thời tiết tốt</li>
+                                <li>✅ Camera ổn định</li>
+                                <li>✅ Vạch kẻ rõ ràng</li>
+                            </ul>
+                        </div>
+                        <div style="background: #ffebee; padding: 20px; border-radius: 15px; border: 2px solid #f44336;">
+                            <h3 style="color: #c62828; margin-bottom: 12px; font-size: 1.2em;">❌ Không Xử Lý</h3>
+                            <ul style="color: #666; line-height: 2; margin: 0; padding-left: 20px; font-size: 0.95em;">
+                                <li>❌ Đường đất không vạch</li>
+                                <li>❌ Ban đêm tối</li>
+                                <li>❌ Mưa to</li>
+                                <li>❌ Video rung lắc</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Upload & Process -->
+            <div>
+                <!-- Upload Card -->
+                <div class="card">
+                    <div class="card-title">📤 Upload & Xử Lý Video</div>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">🎥</div>
+                        <h3>Kéo thả video vào đây hoặc click để chọn</h3>
+                        <p style="color: #6c757d; margin-top: 10px; font-size: 1.05em;">Hỗ trợ: MP4, AVI, MOV</p>
+                        <input type="file" id="fileInput" accept="video/*" style="display: none;">
+                    </div>
+
+                    <div id="statusMessage"></div>
+
+                    <div class="progress-container" id="progressContainer">
+                        <h3 style="margin-bottom: 15px; color: #1e3c72; font-size: 1.3em;">⏳ Đang xử lý video...</h3>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill">0%</div>
+                        </div>
+                        <p style="margin-top: 15px; color: #6c757d; font-size: 1.05em;" id="progressText">
+                            Vui lòng đợi, quá trình này có thể mất vài phút...
+                        </p>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 25px;">
+                        <button class="btn btn-primary" id="processBtn" disabled>
+                            🚀 Bắt Đầu Xử Lý
+                        </button>
+                        <button class="btn btn-primary" id="downloadBtn" style="display: none;">
+                            💾 Tải Video Xuống
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Steps Guide -->
+                <div class="card" style="margin-top: 25px;">
+                    <div class="card-title">📋 Quy Trình Xử Lý</div>
+                    <div class="steps-container">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <strong>Upload Video</strong>
+                            <p>Chọn video lái xe của bạn</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <strong>Xử Lý</strong>
+                            <p>Nhấn nút bắt đầu xử lý</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <strong>Xem Kết Quả</strong>
+                            <p>Video với hướng dẫn</p>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">4</div>
+                            <strong>Tải Xuống</strong>
+                            <p>Lưu video đã xử lý</p>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 25px; padding: 20px; background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%); border-radius: 15px; border-left: 5px solid #4caf50;">
+                        <h3 style="color: #2e7d32; margin-bottom: 15px; font-size: 1.2em;">🎯 Video Đã Xử Lý Sẽ Hiển Thị:</h3>
+                        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                            <div style="display: flex; align-items: start; gap: 10px;">
+                                <span style="font-size: 1.3em;">✅</span>
+                                <div>
+                                    <strong style="color: #1e3c72;">Trạng thái xe:</strong>
+                                    <p style="margin: 3px 0 0 0; color: #666; font-size: 0.9em;">Giữa làn / Lệch trái / Lệch phải</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: start; gap: 10px;">
+                                <span style="font-size: 1.3em;">✅</span>
+                                <div>
+                                    <strong style="color: #1e3c72;">Hướng dẫn:</strong>
+                                    <p style="margin: 3px 0 0 0; color: #666; font-size: 0.9em;">Giữ thẳng / Rẽ trái / Rẽ phải</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: start; gap: 10px;">
+                                <span style="font-size: 1.3em;">✅</span>
+                                <div>
+                                    <strong style="color: #1e3c72;">Mũi tên chỉ hướng:</strong>
+                                    <p style="margin: 3px 0 0 0; color: #666; font-size: 0.9em;">Trực quan, dễ theo dõi</p>
+                                </div>
+                            </div>
+                            <div style="display: flex; align-items: start; gap: 10px;">
+                                <span style="font-size: 1.3em;">✅</span>
+                                <div>
+                                    <strong style="color: #1e3c72;">Cảnh báo màu:</strong>
+                                    <p style="margin: 3px 0 0 0; color: #666; font-size: 0.9em;">Đỏ (nguy hiểm) / Vàng (chú ý)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Results Section -->
+        <div class="card video-container" id="originalVideoContainer">
+            <div class="card-title">📹 Video Gốc</div>
+            <video id="originalVideo" controls></video>
+        </div>
+
+        <div class="card video-container" id="processedVideoContainer">
+            <div class="card-title">✨ Video Đã Xử Lý</div>
+            <video id="processedVideo" controls preload="auto">
+                <source type="video/mp4">
+                Trình duyệt không hỗ trợ video tag.
+            </video>
+            <div style="margin-top: 15px; padding: 15px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border-radius: 12px; border-left: 5px solid #ff9800;">
+                <p style="margin: 0; color: #e65100; font-weight: 600; font-size: 1.05em;">
+                    ⚠️ Nếu video không phát trên trình duyệt, hãy tải xuống và xem bằng VLC Media Player
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+        let selectedFile = null;
+        let processedVideoBlob = null;
+
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const processBtn = document.getElementById('processBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const statusMessage = document.getElementById('statusMessage');
+        const originalVideo = document.getElementById('originalVideo');
+        const processedVideo = document.getElementById('processedVideo');
+
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileSelect(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        function handleFileSelect(file) {
+            if (!file.type.startsWith('video/')) {
+                showStatus('❌ Vui lòng chọn file video!', 'error');
+                return;
+            }
+
+            selectedFile = file;
+            processBtn.disabled = false;
+            
+            const url = URL.createObjectURL(file);
+            originalVideo.src = url;
+            document.getElementById('originalVideoContainer').style.display = 'block';
+            
+            showStatus(`✅ Đã chọn: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`, 'success');
+        }
+
+        processBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            processBtn.disabled = true;
+            progressContainer.style.display = 'block';
+            document.getElementById('processedVideoContainer').style.display = 'none';
+            downloadBtn.style.display = 'none';
+
+            const formData = new FormData();
+            formData.append('file', selectedFile);
+
+            try {
+                showStatus('⏳ Đang upload và xử lý video...', 'info');
+                
+                let progress = 0;
+                const progressInterval = setInterval(() => {
+                    progress += 5;
+                    if (progress <= 90) {
+                        updateProgress(progress);
+                    }
+                }, 500);
+
+                const response = await fetch(`${API_URL}/video/process`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                clearInterval(progressInterval);
+
+                if (!response.ok) {
+                    throw new Error('Xử lý video thất bại');
+                }
+
+                updateProgress(100);
+                processedVideoBlob = await response.blob();
+                
+                const url = URL.createObjectURL(processedVideoBlob);
+                const source = processedVideo.querySelector('source');
+                source.src = url;
+                source.type = processedVideoBlob.type || 'video/mp4';
+                processedVideo.load();
+                
+                document.getElementById('processedVideoContainer').style.display = 'block';
+                downloadBtn.style.display = 'inline-block';
+                
+                processedVideo.addEventListener('loadedmetadata', () => {
+                    if (processedVideo.videoWidth === 0 || processedVideo.videoHeight === 0) {
+                        showStatus('⚠️ Video có thể không phát được. Hãy tải xuống và xem bằng VLC.', 'error');
+                    }
+                });
+                
+                processedVideo.addEventListener('error', (e) => {
+                    showStatus('⚠️ Không thể phát video trên trình duyệt. Hãy tải xuống và xem bằng VLC Media Player.', 'error');
+                });
+
+                showStatus('✅ Xử lý video thành công!', 'success');
+                progressText.textContent = 'Hoàn thành!';
+
+            } catch (error) {
+                showStatus(`❌ Lỗi: ${error.message}`, 'error');
+                console.error(error);
+            } finally {
+                processBtn.disabled = false;
+                setTimeout(() => {
+                    progressContainer.style.display = 'none';
+                }, 3000);
+            }
+        });
+
+        downloadBtn.addEventListener('click', () => {
+            if (!processedVideoBlob) return;
+
+            const url = URL.createObjectURL(processedVideoBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'lane_detection_processed.mp4';
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            showStatus('✅ Đang tải video xuống...', 'success');
+        });
+
+        function updateProgress(percent) {
+            progressFill.style.width = percent + '%';
+            progressFill.textContent = percent + '%';
+        }
+
+        function showStatus(message, type) {
+            statusMessage.innerHTML = `<div class="status ${type}">${message}</div>`;
+        }
+    </script>
+</body>
+</html>
